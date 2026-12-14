@@ -23,7 +23,11 @@ def solve():
             us = list(map(int, toks[2::3]))
             vs = list(map(int, toks[3::3]))
             wt = toks[4::3]
-            pad = list(map(bytes.rjust, wt, repeat(19), repeat(b"0")))
+            # Pad only to the widest weight present (weights run to
+            # 2^62 - 1, but many tests use far smaller ones): shorter
+            # tokens compare faster in the sort, same numeric order.
+            width = max(map(len, wt))
+            pad = list(map(bytes.rjust, wt, repeat(width), repeat(b"0")))
             idx = list(range(m))
             idx.sort(key=pad.__getitem__)
             ws = None
